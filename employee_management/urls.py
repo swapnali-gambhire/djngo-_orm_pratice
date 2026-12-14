@@ -26,5 +26,8 @@ urlpatterns = [
     path('for_annotate/',views.for_annotate,name="for_annotate"),
     path('for_select_related/',views.for_select_related,name="for_select_related"),
     path('for_prefetch_related/',views.for_prefetch_related,name="for_prefetch_related"),
+    path('for_annotate_filter/',views.for_annotate_filter,name="for_annotate_filter"),
+    path('for_F_expression/',views.for_F_expression,name="for_F_expression"),
+    path('for_transaction_atomic/',views.for_transaction_atomic,name="for_transaction_atomic"),
 ]
 

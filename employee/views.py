@@ -1,7 +1,9 @@
+from django.db import transaction
 from django.shortcuts import render
-from .models import Employee,Department,Project
+from .models import *
 from django.http import HttpResponse
 from django.db.models import Sum,Avg,Count
+from django.db.models import F
 
 # Create your views here.
 
@@ -104,6 +106,67 @@ def for_prefetch_related(request):
             data += f'{emp.employee_name}<br>'
 
     return HttpResponse(data)
+
+# filtering with annotate(used for filtering for example.want for exact value or gretaer that that )
+def for_annotate_filter(request):
+    
+    total_emp=Department.objects.annotate(
+        total=Count('employees')
+    ).filter(total__exact=1)
+    data=""
+    for t in total_emp:
+         data+=f'{t.department_name}-{t.total} <br>'
+        
+    return HttpResponse(data)
+
+#F() expressions (avoid race conditions, field-to-field math)(used to perform operation on direct data calculation database level)
+
+def for_F_expression(request):
+
+    Employee.objects.filter(id=1).update(salary=F('salary') + 10000)
+
+    emp = Employee.objects.get(id=1)   
+    
+    return HttpResponse(f'{emp.employee_name} - {emp.salary}')
+
+
+@transaction.atomic
+def for_transaction_atomic(request):
+    
+    #employee creation
+    emp_create=Employee.objects.create(
+    employee_name ="Sharad",
+    email = "Jaa@gmail.com",
+    salary =55000,
+    department_id=1
+    )
+    
+    #address creation and assign to employee
+    adr_create= Address.objects.create(
+    employee = emp_create,
+    city = "mumbai",
+    state = "MH",
+    pincode = "410922",   
+    )
+    
+  # 3. Get projects with IDs 1 and 3
+    get_projects = Project.objects.filter(
+        id__in=[1, 2]
+    )
+
+    # 4. Assign employee to projects
+    for project in get_projects:
+        project.employees.add(emp_create)
+        
+    return HttpResponse("all record inserted successfully")
+    
+    
+    
+
+
+
+
+
 
     
     
